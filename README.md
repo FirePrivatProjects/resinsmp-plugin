@@ -1,1 +1,0 @@
-# resinsmp-plugin

@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResinSMP v2.0.0 – Plugin Dokumentation</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161b25;
+    --surface2: #1e2535;
+    --border: #2a3347;
+    --accent: #ff4444;
+    --accent2: #ff8800;
+    --gold: #ffd700;
+    --green: #22c55e;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --cyan: #22d3ee;
+    --text: #e2e8f0;
+    --muted: #8b9ab5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1a0505 0%, #0d0f14 50%, #05101a 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,68,68,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header h1 {
+    font-size: 3rem; font-weight: 900; letter-spacing: -1px;
+    background: linear-gradient(90deg, #ff4444, #ff8800, #ffd700);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  header .subtitle { color: var(--muted); font-size: 1.1rem; }
+  .badges { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+  .badge {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 0.25rem 0.75rem;
+    font-size: 0.8rem; font-weight: 600;
+  }
+  .badge.red { border-color: var(--accent); color: var(--accent); }
+  .badge.orange { border-color: var(--accent2); color: var(--accent2); }
+  .badge.gold { border-color: var(--gold); color: var(--gold); }
+  .badge.green { border-color: var(--green); color: var(--green); }
+  .badge.blue { border-color: var(--blue); color: var(--blue); }
+  .badge.purple { border-color: var(--purple); color: var(--purple); }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,20,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+  }
+  nav a {
+    color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 500;
+    padding: 0.3rem 0.7rem; border-radius: 6px; transition: all 0.15s;
+  }
+  nav a:hover { color: var(--text); background: var(--surface2); }
+
+  /* LAYOUT */
+  main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+  /* SECTION */
+  section { margin-bottom: 3rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-icon { font-size: 1.8rem; }
+  .section-title { font-size: 1.5rem; font-weight: 800; }
+  .section-desc { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+
+  /* CARDS GRID */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .card-icon { font-size: 1.4rem; }
+  .card-title { font-weight: 700; font-size: 1rem; }
+  .card-subtitle { font-size: 0.8rem; color: var(--muted); }
+  .card p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+  .card ul { margin: 0.5rem 0 0 0; padding-left: 1.2rem; }
+  .card ul li { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.2rem; }
+  .card ul li strong { color: var(--text); }
+
+  /* FEATURE LIST */
+  .feature-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .feature-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.75rem 1rem;
+    display: flex; align-items: flex-start; gap: 0.75rem;
+  }
+  .feature-item .fi-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .feature-item .fi-content {}
+  .feature-item .fi-title { font-weight: 600; font-size: 0.9rem; }
+  .feature-item .fi-desc { color: var(--muted); font-size: 0.83rem; margin-top: 0.1rem; }
+
+  /* COMMANDS TABLE */
+  .cmd-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .cmd-table th { background: var(--surface2); color: var(--muted); font-weight: 600; padding: 0.6rem 0.8rem; text-align: left; border-bottom: 2px solid var(--border); }
+  .cmd-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .cmd-table tr:hover td { background: var(--surface); }
+  code {
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 0.15rem 0.4rem; border-radius: 4px;
+    font-family: 'Consolas', 'Fira Code', monospace; font-size: 0.85em;
+    color: var(--cyan);
+  }
+  .perm { color: var(--purple); font-size: 0.8rem; }
+
+  /* PLACEHOLDER TABLE */
+  .ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.5rem; }
+  .ph-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.8rem; }
+  .ph-item code { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; }
+  .ph-item p { color: var(--muted); font-size: 0.8rem; }
+
+  /* CONFIG TABLE */
+  .cfg-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .cfg-table th { background: var(--surface2); color: var(--muted); font-weight: 600; padding: 0.5rem 0.7rem; text-align: left; border-bottom: 2px solid var(--border); }
+  .cfg-table td { padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .cfg-table tr:hover td { background: var(--surface); }
+
+  /* ARCHITECTURE */
+  .arch-flow {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.2rem;
+  }
+  .arch-node {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.35rem 0.7rem;
+    font-size: 0.8rem; font-weight: 600; color: var(--text);
+  }
+  .arch-arrow { color: var(--muted); font-size: 0.9rem; }
+
+  /* TIPS BOX */
+  .tip {
+    background: rgba(34, 197, 94, 0.07);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 8px; padding: 0.9rem 1.1rem;
+    margin: 1rem 0; font-size: 0.87rem; color: var(--green);
+  }
+  .warn {
+    background: rgba(255, 136, 0, 0.07);
+    border: 1px solid rgba(255, 136, 0, 0.3);
+    border-radius: 8px; padding: 0.9rem 1.1rem;
+    margin: 1rem 0; font-size: 0.87rem; color: var(--accent2);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚔ ResinSMP</h1>
+  <p class="subtitle">Enterprise Plugin · Folia 1.21+ · Java 21 · Multi-Region (EU + NA)</p>
+  <div class="badges">
+    <span class="badge red">v2.0.0</span>
+    <span class="badge orange">Folia-Native</span>
+    <span class="badge gold">50 Java-Dateien</span>
+    <span class="badge green">14 Konfig-Dateien</span>
+    <span class="badge blue">Hot-Reload</span>
+    <span class="badge purple">Redis Pub/Sub</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#overview">Übersicht</a>
+  <a href="#architecture">Architektur</a>
+  <a href="#systems">Systeme</a>
+  <a href="#combat">Combat</a>
+  <a href="#economy">Economy</a>
+  <a href="#teams">Teams</a>
+  <a href="#anticheat">Anti-Cheat</a>
+  <a href="#staff">Staff</a>
+  <a href="#events">Events</a>
+  <a href="#shop">Shop</a>
+  <a href="#auction">Auktion</a>
+  <a href="#antidupe">Anti-Dupe</a>
+  <a href="#security">Security</a>
+  <a href="#visual">Visual</a>
+  <a href="#commands">Commands</a>
+  <a href="#placeholders">Placeholders</a>
+  <a href="#config">Konfiguration</a>
+  <a href="#api">API</a>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="section-header">
+    <span class="section-icon">🗺</span>
+    <div>
+      <div class="section-title">Projektübersicht</div>
+      <div class="section-desc">Was ist ResinSMP und wofür ist es gedacht?</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🎯</span><div><div class="card-title">Ziel</div></div></div>
+      <p>ResinSMP ist ein production-ready Minecraft-Plugin für <strong>Folia 1.21+</strong>, das speziell für den Betrieb eines <strong>Multi-Region-Netzwerks</strong> (EU + NA) entwickelt wurde. Jede Funktion, jeder Wert, jede Nachricht und jedes GUI-Element ist vollständig über YAML-Konfigurationsdateien steuerbar und <strong>ohne Serverneustart</strong> neu ladbar.</p>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📦</span><div><div class="card-title">Umfang</div></div></div>
+      <ul>
+        <li><strong>50 Java-Quelldateien</strong> in 18 Packages</li>
+        <li><strong>14 YAML-Konfigurationsdateien</strong></li>
+        <li><strong>20+ Commands</strong> mit Tab-Completion</li>
+        <li><strong>15 PlaceholderAPI-Platzhalter</strong></li>
+        <li><strong>5 ProtocolLib-Packet-Hooks</strong></li>
+        <li><strong>10 Anti-Cheat-Checks</strong></li>
+        <li><strong>15 DB-Migrationen</strong></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">⚙️</span><div><div class="card-title">Technologien</div></div></div>
+      <ul>
+        <li><strong>Folia</strong> — Region-natives Threading</li>
+        <li><strong>Java 21 Virtual Threads</strong> — für alle I/O-Operationen</li>
+        <li><strong>HikariCP</strong> — Connection Pool (MySQL/MariaDB/PostgreSQL/SQLite)</li>
+        <li><strong>Lettuce + Redis</strong> — Cross-Region Pub/Sub</li>
+        <li><strong>Caffeine</strong> — L1-Cache (in-memory)</li>
+        <li><strong>MiniMessage</strong> — Farbformatierung</li>
+        <li><strong>PlaceholderAPI + ProtocolLib</strong> — Plugin-Hooks</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="section-header">
+    <span class="section-icon">🏗</span>
+    <div>
+      <div class="section-title">Architektur</div>
+      <div class="section-desc">Bootstrap-Reihenfolge und Design-Prinzipien</div>
+    </div>
+  </div>
+
+  <p style="color:var(--muted);margin-bottom:1rem;">Alle Manager folgen dem Lifecycle: <code>initialize()</code> → <code>reload()</code> → <code>shutdown()</code>. Niemals wird BukkitScheduler verwendet – ausschließlich Folia-nativer Scheduler.</p>
+
+  <div class="arch-flow">
+    <span class="arch-node">AsyncExecutor</span><span class="arch-arrow">→</span>
+    <span class="arch-node">FoliaScheduler</span><span class="arch-arrow">→</span>
+    <span class="arch-node">DatabaseManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">NetworkManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">SyncManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">EconomyManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">TeamManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">CombatManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">AntiCheatManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">PerformanceManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">SecurityManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">GuiManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">VisualManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">StaffManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">EventScheduler</span><span class="arch-arrow">→</span>
+    <span class="arch-node">ShopManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">AntiDupeManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">AuctionManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">ExtensionManager</span><span class="arch-arrow">→</span>
+    <span class="arch-node">ResinSMPAPI</span><span class="arch-arrow">→</span>
+    <span class="arch-node">ListenerRegistry</span><span class="arch-arrow">→</span>
+    <span class="arch-node">CommandRegistry</span><span class="arch-arrow">→</span>
+    <span class="arch-node">PlaceholderHook</span><span class="arch-arrow">→</span>
+    <span class="arch-node">ProtocolLibHook</span>
+  </div>
+
+  <div class="cards" style="margin-top:1rem;">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔄</span><div><div class="card-title">Folia-Threading</div></div></div>
+      <ul>
+        <li><strong>Region-Thread</strong> für alle Welt/Block/Entity-Operationen</li>
+        <li><strong>Global-Thread</strong> für server-weite Aktionen</li>
+        <li><strong>Entity-Thread</strong> für spieler-spezifische Tasks</li>
+        <li><strong>Async</strong> für DB, Redis, HTTP (Virtual Threads)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">💾</span><div><div class="card-title">Datenfluss</div></div></div>
+      <ul>
+        <li><strong>L1 Cache (Caffeine)</strong> — In-Memory, sub-ms</li>
+        <li><strong>Write Coalescing</strong> — Batch-Schreibvorgänge alle 500ms</li>
+        <li><strong>DB (HikariCP)</strong> — MySQL/MariaDB/PostgreSQL/SQLite</li>
+        <li><strong>Redis Pub/Sub</strong> — Cross-Region-Synchronisation</li>
+        <li><strong>Message-Dedup</strong> — Verhindert doppelte Sync-Pakete</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔧</span><div><div class="card-title">Hot-Reload</div></div></div>
+      <ul>
+        <li>Jedes Subsystem hat eigene <code>reload()</code>-Methode</li>
+        <li>Listener werden bei Reload vollständig ab- und neu registriert</li>
+        <li>GUIs werden live aktualisiert (keine offenen Inventare betroffen)</li>
+        <li>Kein Neustart erforderlich</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEMS OVERVIEW -->
+<section id="systems">
+  <div class="section-header">
+    <span class="section-icon">📋</span>
+    <div>
+      <div class="section-title">Alle Systeme im Überblick</div>
+      <div class="section-desc">Jedes Modul erklärt</div>
+    </div>
+  </div>
+  <div class="feature-list">
+    <div class="feature-item"><span class="fi-icon">⚔️</span><div><div class="fi-title">CombatManager</div><div class="fi-desc">Combat-Tagging, BossBar/ActionBar-Timer, Kill-Streaks, Crystal-PvP-Begrenzung, Cross-Region-Sync</div></div></div>
+    <div class="feature-item"><span class="fi-icon">💀</span><div><div class="fi-title">CombatLogger</div><div class="fi-desc">ArmorStand Ghost-NPC beim Disconnect, Inventar-Drop wenn Ghost stirbt, konfigurierbare Dauer</div></div></div>
+    <div class="feature-item"><span class="fi-icon">💰</span><div><div class="fi-title">EconomyManager</div><div class="fi-desc">Caffeine-L1-Cache, Dirty-Write-Coalescing, Transfer-Steuer, Zinsen, Leaderboard, Cross-Region</div></div></div>
+    <div class="feature-item"><span class="fi-icon">👥</span><div><div class="fi-title">TeamManager</div><div class="fi-desc">Erstellen, Auflösen, Einladen, Kicken, Verlassen, Befördern, Allianz, Team-Homes, Team-Chat, Stats</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🔍</span><div><div class="fi-title">AntiCheatManager</div><div class="fi-desc">10 Checks: KillAura, Reach, Velocity, Timer, Fly, Elytra, AutoCrystal, AutoClicker, Packet, Inventory</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🛡️</span><div><div class="fi-title">SecurityManager</div><div class="fi-desc">Rate-Limits (Chat/Command/Block/Click), NBT-Validierung, illegale Items, Bot-Schutz, Buch-Exploit-Schutz</div></div></div>
+    <div class="feature-item"><span class="fi-icon">👔</span><div><div class="fi-title">StaffManager</div><div class="fi-desc">Vanish (Fake-Quit), Freeze, Staff-Mode (Hotbar-Tools, Inventar-Speicherung), Staff-Chat, Reports, Rollback</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🎪</span><div><div class="fi-title">EventScheduler</div><div class="fi-desc">KOTH, Supply Drops, Boss Events, PvP-Event, Auto-Rotation, Belohnungen, Cross-Region-Sync</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🏪</span><div><div class="fi-title">ShopManager</div><div class="fi-desc">Multi-Kategorie GUI-Shop, Buy/Sell, Admin-konfigurierbare Preise, Stock-Limits, Transaktionslog</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🏷️</span><div><div class="fi-title">AuctionManager</div><div class="fi-desc">Angebote, Gebote, Sofort-Kauf, Ablauf, Steuer, Item-Serialisierung (Base64), Ausstehende Lieferung</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🚫</span><div><div class="fi-title">AntiDupeManager</div><div class="fi-desc">UUID-Tracking per Item-NBT, Container-Locking, Drop-Validierung, Inventar-Click-Prüfung</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🌐</span><div><div class="fi-title">NetworkManager</div><div class="fi-desc">Lettuce Redis, Pub/Sub auf 10 Kanälen, Dedup, Node-Registry, Heartbeat, Distributed Locking</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🔁</span><div><div class="fi-title">SyncManager</div><div class="fi-desc">Block-Change-Batching, Entity-Sync, Position-Sync (throttled), Anti-Desync, Remote Apply</div></div></div>
+    <div class="feature-item"><span class="fi-icon">⚡</span><div><div class="fi-title">PerformanceManager</div><div class="fi-desc">Entity-Stacking, AI-Throttling, Chunk-Limits, Item-Merging, Hopper-Batching, TPS-Monitor, Auto-Cleanup</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🎨</span><div><div class="fi-title">VisualManager</div><div class="fi-desc">Animiertes Scoreboard, Tablist Header/Footer, ActionBar, BossBar-Ansagen, Nametags</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🪟</span><div><div class="fi-title">GuiManager</div><div class="fi-desc">GuiBuilder API, animierte Slots, Pagination, Slot-Click-Handler, Hot-Reload, Sounds, Füll-Items</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🗄️</span><div><div class="fi-title">DatabaseManager</div><div class="fi-desc">HikariCP, MySQL/MariaDB/PostgreSQL/SQLite, async Queries, Caffeine-Cache, Write-Batching, Slow-Query-Log</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🧩</span><div><div class="fi-title">ExtensionManager</div><div class="fi-desc">Drittanbieter-Erweiterungen, Lifecycle-Callbacks (enable/disable/reload), isoliertes Fehlerhandling</div></div></div>
+  </div>
+</section>
+
+<!-- COMBAT -->
+<section id="combat">
+  <div class="section-header">
+    <span class="section-icon">⚔️</span>
+    <div>
+      <div class="section-title">Combat-System</div>
+      <div class="section-desc">CombatManager + CombatLogger + CombatTag</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🏷️</span><div><div class="card-title">Combat-Tagging</div></div></div>
+      <ul>
+        <li>Konfigurierbarer Timer (Standard: 15 Sekunden)</li>
+        <li><strong>BossBar</strong> zeigt verbleibende Zeit (Farbe/Stil konfigurierbar)</li>
+        <li><strong>ActionBar</strong> mit anpassbarem Format</li>
+        <li>Automatisches Entfernen nach Ablauf</li>
+        <li>Cross-Region-Synchronisation via Redis</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">💀</span><div><div class="card-title">Combat-Logger</div></div></div>
+      <ul>
+        <li>Erkennt Disconnect während Combat</li>
+        <li>Spawnt unsichtbaren <strong>ArmorStand Ghost-NPC</strong></li>
+        <li>Ghost-NPC hat volles Inventar des Spielers</li>
+        <li>Wenn Ghost stirbt → Inventar droppt</li>
+        <li>Konfigurierbare Dauer (Standard: 30s)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔥</span><div><div class="card-title">Kill Streaks</div></div></div>
+      <ul>
+        <li>Konfigurierbare Schwellenwerte (3, 5, 10+ Kills)</li>
+        <li>Server-weite Ansagen bei Streak-Meilensteinen</li>
+        <li>Cross-Region-Broadcast</li>
+        <li>Streak-Reset bei eigenem Tod</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">💎</span><div><div class="card-title">Crystal-PvP-Limit</div></div></div>
+      <ul>
+        <li>Konfigurierbare max. Hits/Sekunde</li>
+        <li>Verhindert übermäßigen Crystal-Spam</li>
+        <li>Rate-Limit pro Spieler (nicht global)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ECONOMY -->
+<section id="economy">
+  <div class="section-header">
+    <span class="section-icon">💰</span>
+    <div>
+      <div class="section-title">Economy-System</div>
+      <div class="section-desc">EconomyManager mit Cache, Steuer, Zinsen, Leaderboard</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">💳</span><div><div class="card-title">Konten</div></div></div>
+      <ul>
+        <li>Auto-Erstellung beim ersten Join</li>
+        <li>Konfigurierbare Startbalance</li>
+        <li>Max-Balance-Limit</li>
+        <li>Caffeine L1-Cache (60s TTL)</li>
+        <li>Async DB-Writes mit Write-Coalescing</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">💸</span><div><div class="card-title">Transfers</div></div></div>
+      <ul>
+        <li>Konfigurierbare Transfer-Steuer (Standard: 2%)</li>
+        <li>Genaue Fehlermeldungen (kein Geld, Limit)</li>
+        <li>Transaktionslog in DB</li>
+        <li>Cross-Region-Sync</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📈</span><div><div class="card-title">Zinsen & Tod-Strafe</div></div></div>
+      <ul>
+        <li>Automatische Zinsen (konfig. Rate + Intervall)</li>
+        <li>Konfigurierbare Tod-Strafe</li>
+        <li>Leaderboard (Top 10, konfig. Update-Intervall)</li>
+        <li>Wirtschaftliche Rang-Platzhalter für PAPI</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TEAMS -->
+<section id="teams">
+  <div class="section-header">
+    <span class="section-icon">👥</span>
+    <div>
+      <div class="section-title">Team-System</div>
+      <div class="section-desc">TeamManager + Team + TeamRole</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🏛️</span><div><div class="card-title">Verwaltung</div></div></div>
+      <ul>
+        <li>Erstellen (kostenpflichtig, konfig.), Auflösen (Rückerstattung)</li>
+        <li>Einladen/Annehmen/Ablehnen (konfig. Ablaufzeit)</li>
+        <li>Kicken, Verlassen, Befördern</li>
+        <li>Max. Mitglieder: konfig. (Standard: 6)</li>
+        <li>Rollen: OWNER, OFFICER, MEMBER</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🤝</span><div><div class="card-title">Allianz & Homes</div></div></div>
+      <ul>
+        <li>Allianz-System (konfig. Max: 3)</li>
+        <li>Allianz-Anfrage → Annehmen/Ablehnen</li>
+        <li>Allianz brechen</li>
+        <li>Bis zu 3 Team-Homes (konfig.)</li>
+        <li>Teleportation zur Home</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">💬</span><div><div class="card-title">Team-Chat</div></div></div>
+      <ul>
+        <li>Toggle Team-Chat (alle Nachrichten gehen ins Team)</li>
+        <li>Direkter Team-Chat via <code>/t chat &lt;msg&gt;</code></li>
+        <li>Staff-Spy-Format konfigurierbar</li>
+        <li>MiniMessage-Formatierung</li>
+        <li>Cross-Region-Broadcast</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ANTI-CHEAT -->
+<section id="anticheat">
+  <div class="section-header">
+    <span class="section-icon">🔍</span>
+    <div>
+      <div class="section-title">Anti-Cheat-System</div>
+      <div class="section-desc">10 Checks, konfig. VL-Schwellenwerte, automatische Bestrafungen</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🗡️</span><div><div class="card-title">Combat-Checks</div></div></div>
+      <ul>
+        <li><strong>KillAura</strong> — Winkel-Analyse, Multi-Target-Erkennung</li>
+        <li><strong>Reach</strong> — Max. Angriffsdistanz (Standard: 3.2 Blöcke)</li>
+        <li><strong>AutoCrystal</strong> — Hits/Sekunde Rate-Limit</li>
+        <li><strong>AutoClicker</strong> — CPS-Erkennung (Standard: max 20 CPS)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🚀</span><div><div class="card-title">Movement-Checks</div></div></div>
+      <ul>
+        <li><strong>Velocity</strong> — Knockback-Manipulation</li>
+        <li><strong>Timer</strong> — Tick-Manipulation (Transaction-Packets)</li>
+        <li><strong>Fly</strong> — Y-Delta und Flug-State-Prüfung</li>
+        <li><strong>Elytra</strong> — Speed-Limit (Standard: 50 m/s)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📦</span><div><div class="card-title">Packet-Checks</div></div></div>
+      <ul>
+        <li><strong>Packet</strong> — Generelle Paket-Anomalien (via ProtocolLib)</li>
+        <li><strong>Inventory</strong> — Unmögliche Inventar-Operationen</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">⚖️</span><div><div class="card-title">Bestrafungs-Eskalation</div></div></div>
+      <ul>
+        <li>VL 10 → WARN (Staff-Benachrichtigung)</li>
+        <li>VL 20 → KICK</li>
+        <li>VL 40 → TEMPBAN 1 Stunde</li>
+        <li>VL 80 → TEMPBAN 24 Stunden</li>
+        <li>VL 160 → PERMBAN</li>
+        <li>Alle Schwellenwerte konfig.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- STAFF -->
+<section id="staff">
+  <div class="section-header">
+    <span class="section-icon">👔</span>
+    <div>
+      <div class="section-title">Staff-System</div>
+      <div class="section-desc">StaffManager — alle Moderationswerkzeuge</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">👻</span><div><div class="card-title">Vanish</div></div></div>
+      <ul>
+        <li>Fake-Quit-Nachricht (für Spieler sieht es aus wie Disconnect)</li>
+        <li>Tab-Liste wird aktualisiert (verschwindet für Nicht-Staff)</li>
+        <li>State-Persistenz über Serverneustart hinaus</li>
+        <li>Cross-Region-Sync</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🧊</span><div><div class="card-title">Freeze</div></div></div>
+      <ul>
+        <li>Spieler kann sich nicht bewegen</li>
+        <li>Konfigurierbar: Schaden-Schutz im Freeze</li>
+        <li>Konfigurierbar: Chat blockiert im Freeze</li>
+        <li>Toggle per <code>/freeze &lt;player&gt;</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔧</span><div><div class="card-title">Staff-Mode</div></div></div>
+      <ul>
+        <li>Inventar wird gespeichert und wiederhergestellt</li>
+        <li>Konfigurierbarer Hotbar-Inhalt (Material pro Slot)</li>
+        <li>Kein Hunger-Verlust (konfig.)</li>
+        <li>Fly automatisch aktiviert (konfig.)</li>
+        <li>Spezielle Interaktionstools</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📝</span><div><div class="card-title">Rollback & Reports</div></div></div>
+      <ul>
+        <li>Block-Änderungslog in DB</li>
+        <li>Rollback per Radius + Zeitraum</li>
+        <li>Spieler-Reports mit ID und Benachrichtigung</li>
+        <li>Staff-Chat mit Cross-Region-Broadcast</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="section-header">
+    <span class="section-icon">🎪</span>
+    <div>
+      <div class="section-title">Event-System</div>
+      <div class="section-desc">EventScheduler — KOTH, Supply Drop, Boss, PvP-Event</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🏔️</span><div><div class="card-title">King of the Hill (KOTH)</div></div></div>
+      <ul>
+        <li>Konfig. Capture-Zeit und Radius</li>
+        <li>Economy-Belohnungen + Custom-Commands</li>
+        <li>Cross-Region-Ankündigung</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📦</span><div><div class="card-title">Supply Drop</div></div></div>
+      <ul>
+        <li>Konfigurierbare Anzahl und Radius</li>
+        <li>Konfig. Loot-Tabellen</li>
+        <li>Countdown-Ankündigung</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🐉</span><div><div class="card-title">Boss-Event</div></div></div>
+      <ul>
+        <li>Konfig. Welt und Spawn-Radius</li>
+        <li>Health-Multiplikator (Standard: 20x)</li>
+        <li>Economy-Belohnung für Killer/Team</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">⚔️</span><div><div class="card-title">PvP-Event & Auto-Rotation</div></div></div>
+      <ul>
+        <li>Kill-Belohnungen (konfig. pro Kill)</li>
+        <li>Top-Killer-Belohnung</li>
+        <li>Auto-Rotation: konfigurierbare Event-Reihenfolge</li>
+        <li>Intervall: konfig. (Standard: alle 2 Stunden)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SHOP -->
+<section id="shop">
+  <div class="section-header">
+    <span class="section-icon">🏪</span>
+    <div>
+      <div class="section-title">Shop-System</div>
+      <div class="section-desc">ShopManager — Multi-Kategorie GUI-Shop</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🗂️</span><div><div class="card-title">Kategorien</div></div></div>
+      <ul>
+        <li>Materials (Eisen, Gold, Diamant, Netherite…)</li>
+        <li>Food (Brot, Steak, Goldener Apfel…)</li>
+        <li>Blocks (Stein, Holz, Obsidian…)</li>
+        <li>Misc (Ender Pearl, Blaze Rod, XP-Flasche…)</li>
+        <li>Admin kann per API Kategorien/Items hinzufügen</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">💹</span><div><div class="card-title">Preise & Aktionen</div></div></div>
+      <ul>
+        <li>Kauf-Preis und Verkauf-Preis separat konfig.</li>
+        <li>Linksklick: 1 kaufen, Rechtsklick: Standard-Menge</li>
+        <li>Shift+Klick: Verkaufen</li>
+        <li>Stock-Limits optional (per Item konfig.)</li>
+        <li>Transaktionslog in DB (<code>shop_log</code>)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- AUCTION -->
+<section id="auction">
+  <div class="section-header">
+    <span class="section-icon">🏷️</span>
+    <div>
+      <div class="section-title">Auktionshaus</div>
+      <div class="section-desc">AuctionManager — Angebote, Gebote, Sofort-Kauf</div>
+    </div>
+  </div>
+  <div class="feature-list">
+    <div class="feature-item"><span class="fi-icon">📋</span><div><div class="fi-title">Item einstellen</div><div class="fi-desc">/ah sell &lt;preis&gt; [sofortkauf] [stunden] — Item aus der Hand, konfig. max. Angebote pro Spieler</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🔍</span><div><div class="fi-title">Suchen & Kaufen</div><div class="fi-desc">/ah browse [suche] — Paginiertes GUI, Links-Klick = Sofort-Kauf</div></div></div>
+    <div class="feature-item"><span class="fi-icon">💰</span><div><div class="fi-title">Gebote</div><div class="fi-desc">Mindest-Gebotserhöhung konfig. (Standard: 5%), Überbieter wird benachrichtigt</div></div></div>
+    <div class="feature-item"><span class="fi-icon">📦</span><div><div class="fi-title">Abgelaufene Angebote</div><div class="fi-desc">Item wird an Verkäufer zurückgegeben (pending delivery), auch wenn offline</div></div></div>
+    <div class="feature-item"><span class="fi-icon">🏛️</span><div><div class="fi-title">Steuer & Serialisierung</div><div class="fi-desc">Konfig. Steuer (Standard: 5%), Items werden Base64-serialisiert für Cross-Region-Kompatibilität</div></div></div>
+  </div>
+</section>
+
+<!-- ANTI-DUPE -->
+<section id="antidupe">
+  <div class="section-header">
+    <span class="section-icon">🚫</span>
+    <div>
+      <div class="section-title">Anti-Dupe-System</div>
+      <div class="section-desc">AntiDupeManager — UUID-Tracking, Container-Locking</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔑</span><div><div class="card-title">UUID-Tracking</div></div></div>
+      <ul>
+        <li>Jedes Item bekommt eine einzigartige UUID ins NBT</li>
+        <li>Wenn dieselbe UUID bei 2 Spielern auftaucht → Duplikat entfernt</li>
+        <li>Automatische Bereinigung veralteter Einträge alle 5 Minuten</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔒</span><div><div class="card-title">Container-Locking</div></div></div>
+      <ul>
+        <li>Container werden während Cross-Region-Sync gesperrt</li>
+        <li>Verhindert Dupe-Windows beim gleichzeitigen Zugriff</li>
+        <li>Automatisch entsperrt nach Sync</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🖱️</span><div><div class="card-title">Inventar-Click-Prüfung</div></div></div>
+      <ul>
+        <li>Cursor-UUID wird gegen Inventar-Slots geprüft</li>
+        <li>Shift-Click und Swap-Exploits werden blockiert</li>
+        <li>Drop-Tracking pro Spieler</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="security">
+  <div class="section-header">
+    <span class="section-icon">🛡️</span>
+    <div>
+      <div class="section-title">Security-System</div>
+      <div class="section-desc">SecurityManager — Rate-Limits, Bot-Schutz, NBT-Validierung</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">⏱️</span><div><div class="card-title">Rate-Limits</div></div></div>
+      <ul>
+        <li><strong>Chat:</strong> max. 3 Nachrichten / 2s</li>
+        <li><strong>Commands:</strong> max. 10 / 3s</li>
+        <li><strong>Block-Breaks:</strong> max. 30 / 1s</li>
+        <li><strong>Klicks:</strong> max. 20 / 1s</li>
+        <li>Alle konfig.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🤖</span><div><div class="card-title">Bot-Schutz</div></div></div>
+      <ul>
+        <li>Join-Delay (Standard: 1500ms)</li>
+        <li>Mathe-Captcha optional</li>
+        <li>Konfig. Captcha-Timeout</li>
+        <li>Automatischer Kick bei Timeout</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🏷️</span><div><div class="card-title">NBT & Illegale Items</div></div></div>
+      <ul>
+        <li>Max. NBT-Größe konfig. (Standard: 32KB)</li>
+        <li>Verbotene NBT-Tags konfigurierbar</li>
+        <li>Illegale Materials-Blacklist</li>
+        <li>Automatisches Entfernen beim Login</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📚</span><div><div class="card-title">Exploit-Prävention</div></div></div>
+      <ul>
+        <li>Buch-Exploit-Schutz (max. Seiten, max. Zeichen/Seite)</li>
+        <li>Sign-Exploit-Schutz via ProtocolLib</li>
+        <li>Explosion-Block-Limit (Crash-Prävention)</li>
+        <li>Nachricht-Sanitisierung</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- VISUAL -->
+<section id="visual">
+  <div class="section-header">
+    <span class="section-icon">🎨</span>
+    <div>
+      <div class="section-title">Visual-System</div>
+      <div class="section-desc">VisualManager + GuiManager — Scoreboard, Tablist, ActionBar, GUI</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📊</span><div><div class="card-title">Animiertes Scoreboard</div></div></div>
+      <ul>
+        <li>Animierter Titel mit konfig. Frames (Farbverläufe)</li>
+        <li>Konfig. Zeilen (Platzhalter-Support)</li>
+        <li>Zeigt: Balance, Team, KDR, TPS, Online</li>
+        <li>Update-Intervall konfig.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📋</span><div><div class="card-title">Tablist & ActionBar</div></div></div>
+      <ul>
+        <li>Konfig. Header/Footer (MiniMessage)</li>
+        <li>ActionBar mit Platzhaltern (Balance, Team)</li>
+        <li>Nametag-Format konfig. (Team-Tag + Name)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🪟</span><div><div class="card-title">GUI-System</div></div></div>
+      <ul>
+        <li>GuiBuilder-API für eigene GUIs</li>
+        <li>Animierte Slots (konfig. Intervall)</li>
+        <li>Pagination (Blättern durch lange Listen)</li>
+        <li>Per-Slot Click-Handler</li>
+        <li>Konfig. Füll-Items, Sounds</li>
+        <li>Hot-Reload ohne Schließen</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section id="commands">
+  <div class="section-header">
+    <span class="section-icon">💬</span>
+    <div>
+      <div class="section-title">Alle Commands</div>
+      <div class="section-desc">20+ Commands mit Tab-Completion und Permissions</div>
+    </div>
+  </div>
+  <table class="cmd-table">
+    <thead>
+      <tr><th>Command</th><th>Beschreibung</th><th>Permission</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/hsmp reload [subsystem]</code></td><td>Lädt ein oder alle Subsysteme neu (all, config, messages, gui, economy, combat, sync, anticheat, performance)</td><td class="perm">resinsmp.admin.reload</td></tr>
+      <tr><td><code>/balance [spieler]</code> <code>/bal</code></td><td>Zeigt eigene oder fremde Balance</td><td class="perm">resinsmp.economy.balance</td></tr>
+      <tr><td><code>/pay &lt;spieler&gt; &lt;betrag&gt;</code></td><td>Überweist Geld (inkl. Steuer)</td><td class="perm">resinsmp.economy.pay</td></tr>
+      <tr><td><code>/eco set|add|remove|reset &lt;spieler&gt; &lt;betrag&gt;</code></td><td>Admin-Balance-Verwaltung</td><td class="perm">resinsmp.admin.eco</td></tr>
+      <tr><td><code>/team create &lt;name&gt; &lt;tag&gt;</code></td><td>Erstellt ein neues Team</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team disband</code></td><td>Löst das eigene Team auf</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team invite &lt;spieler&gt;</code></td><td>Lädt einen Spieler ein</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team kick &lt;spieler&gt;</code></td><td>Kickt ein Mitglied</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team leave</code></td><td>Verlässt das Team</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team promote &lt;spieler&gt;</code></td><td>Befördert ein Mitglied</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team chat &lt;nachricht&gt;</code></td><td>Sendet eine Team-Nachricht</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team sethome [name]</code></td><td>Setzt Team-Home</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team ally &lt;team&gt;</code></td><td>Bietet Allianz an</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/team unally &lt;team&gt;</code></td><td>Bricht Allianz</td><td class="perm">resinsmp.team.use</td></tr>
+      <tr><td><code>/ah browse [suche]</code></td><td>Öffnet das Auktionshaus</td><td class="perm">resinsmp.auction.use</td></tr>
+      <tr><td><code>/ah sell &lt;preis&gt; [sofortkauf] [stunden]</code></td><td>Stellt Item ein</td><td class="perm">resinsmp.auction.use</td></tr>
+      <tr><td><code>/event start|stop|info [typ]</code></td><td>Startet/stoppt Events (KOTH, SUPPLY_DROP, BOSS, PVP_EVENT)</td><td class="perm">resinsmp.admin.event</td></tr>
+      <tr><td><code>/vanish</code> <code>/v</code></td><td>Toggle Vanish</td><td class="perm">resinsmp.staff.vanish</td></tr>
+      <tr><td><code>/freeze &lt;spieler&gt;</code></td><td>Friert Spieler ein/aus</td><td class="perm">resinsmp.staff.freeze</td></tr>
+      <tr><td><code>/staffmode</code></td><td>Toggle Staff-Mode</td><td class="perm">resinsmp.staff.mode</td></tr>
+      <tr><td><code>/staffchat [nachricht]</code> <code>/sc</code></td><td>Toggle/Sende Staff-Chat</td><td class="perm">resinsmp.staff.chat</td></tr>
+      <tr><td><code>/report &lt;spieler&gt; &lt;grund&gt;</code></td><td>Meldet einen Spieler</td><td class="perm">resinsmp.report</td></tr>
+      <tr><td><code>/rollback &lt;radius&gt; &lt;sekunden&gt;</code></td><td>Stellt Block-Änderungen zurück</td><td class="perm">resinsmp.staff.rollback</td></tr>
+      <tr><td><code>/tps</code></td><td>Zeigt aktuellen TPS-Wert</td><td class="perm">resinsmp.tps</td></tr>
+      <tr><td><code>/perf</code></td><td>Detaillierte Performance-Statistiken</td><td class="perm">resinsmp.admin.perf</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- PLACEHOLDERS -->
+<section id="placeholders">
+  <div class="section-header">
+    <span class="section-icon">📌</span>
+    <div>
+      <div class="section-title">PlaceholderAPI</div>
+      <div class="section-desc">Alle verfügbaren Platzhalter (Präfix: %resinsmp_…%)</div>
+    </div>
+  </div>
+  <div class="ph-grid">
+    <div class="ph-item"><code>%resinsmp_balance%</code><p>Formatierte Balance des Spielers</p></div>
+    <div class="ph-item"><code>%resinsmp_team_name%</code><p>Team-Name oder "None"</p></div>
+    <div class="ph-item"><code>%resinsmp_team_tag%</code><p>Team-Tag (kurz)</p></div>
+    <div class="ph-item"><code>%resinsmp_team_members%</code><p>Anzahl Team-Mitglieder</p></div>
+    <div class="ph-item"><code>%resinsmp_combat_timer%</code><p>Verbleibende Combat-Sekunden</p></div>
+    <div class="ph-item"><code>%resinsmp_in_combat%</code><p>true / false</p></div>
+    <div class="ph-item"><code>%resinsmp_kills%</code><p>Gesamte Kills</p></div>
+    <div class="ph-item"><code>%resinsmp_deaths%</code><p>Gesamte Tode</p></div>
+    <div class="ph-item"><code>%resinsmp_kdr%</code><p>Kill/Death-Ratio (2 Dezimalstellen)</p></div>
+    <div class="ph-item"><code>%resinsmp_killstreak%</code><p>Aktuelle Kill-Streak</p></div>
+    <div class="ph-item"><code>%resinsmp_tps%</code><p>Server-TPS (1 Dezimalstelle)</p></div>
+    <div class="ph-item"><code>%resinsmp_online%</code><p>Anzahl online Spieler</p></div>
+    <div class="ph-item"><code>%resinsmp_rank%</code><p>Economy-Leaderboard-Platz</p></div>
+    <div class="ph-item"><code>%resinsmp_event_active%</code><p>true / false</p></div>
+    <div class="ph-item"><code>%resinsmp_event_type%</code><p>Aktueller Event-Typ oder "None"</p></div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section id="config">
+  <div class="section-header">
+    <span class="section-icon">⚙️</span>
+    <div>
+      <div class="section-title">Konfigurationsdateien</div>
+      <div class="section-desc">Alle 14 YAML-Dateien erklärt — alle hot-reloadbar</div>
+    </div>
+  </div>
+  <table class="cfg-table">
+    <thead>
+      <tr><th>Datei</th><th>Inhalt</th><th>Hot-Reload-Befehl</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>config.yml</code></td><td>Netzwerk-Node-ID, Region, Redis, Staff-Settings, Performance-Grundeinstellungen</td><td><code>/hsmp reload config</code></td></tr>
+      <tr><td><code>database.yml</code></td><td>DB-Typ (MySQL/MariaDB/PostgreSQL/SQLite), Host, Port, Name, Pool-Einstellungen, Cache-TTLs</td><td><code>/hsmp reload config</code></td></tr>
+      <tr><td><code>economy.yml</code></td><td>Startbalance, Währungsname, Max-Balance, Transfer-Steuer, Tod-Strafe, Zinsen, Auktionshaus-Einstellungen</td><td><code>/hsmp reload economy</code></td></tr>
+      <tr><td><code>combat.yml</code></td><td>Timer-Dauer, BossBar/ActionBar-Einstellungen, Kill-Streak-Schwellenwerte und Nachrichten, Crystal-PvP-Limit, Combat-Logger</td><td><code>/hsmp reload combat</code></td></tr>
+      <tr><td><code>anticheat.yml</code></td><td>Aktivierung pro Check, VL-Schwellenwerte, Check-spezifische Parameter, Bestrafungs-Eskalation</td><td><code>/hsmp reload anticheat</code></td></tr>
+      <tr><td><code>messages.yml</code></td><td>Alle Plugin-Nachrichten in MiniMessage-Format (Join, Quit, Death, Economy, Team, Staff, Anti-Cheat, Security)</td><td><code>/hsmp reload messages</code></td></tr>
+      <tr><td><code>teams.yml</code></td><td>Max-Mitglieder, Name/Tag-Längen, Erstellungskosten, Home-Anzahl, Allianz-Limit, Friendly-Fire, Chat-Format</td><td><code>/hsmp reload config</code></td></tr>
+      <tr><td><code>events.yml</code></td><td>Auto-Rotation, Event-Intervall, KOTH/Supply/Boss/PvP-Einstellungen, Belohnungen, Broadcast-Nachrichten</td><td><code>/hsmp reload config</code></td></tr>
+      <tr><td><code>security.yml</code></td><td>Rate-Limits pro Kategorie, Bot-Schutz, NBT-Limits, verbotene Tags, Buch-Schutz, Explosion-Limit, illegale Items</td><td><code>/hsmp reload config</code></td></tr>
+      <tr><td><code>sync.yml</code></td><td>Block-Batching, Entity/Position-Sync, Dedup-Fenster, Distributed-Lock-Timeout, Sync pro Subsystem an/aus</td><td><code>/hsmp reload sync</code></td></tr>
+      <tr><td><code>network.yml</code></td><td>Node-Definitionen (EU/NA), Redis-Kanäle, Heartbeat-Intervall, Node-Timeout</td><td><code>/hsmp reload config</code></td></tr>
+      <tr><td><code>gui.yml</code></td><td>Füll-Material, Button-Materialien, Klick-Sound, Animations-Einstellungen</td><td><code>/hsmp reload gui</code></td></tr>
+      <tr><td><code>performance.yml</code></td><td>Entity-Stacking-Einstellungen, AI-Throttle, Mob-Limits pro Chunk, Hopper-Batching, Item-Merging, Cleanup-Intervalle</td><td><code>/hsmp reload performance</code></td></tr>
+      <tr><td><code>plugin.yml</code></td><td>Bukkit-Metadaten: Commands, Permissions, Abhängigkeiten (automatisch geladen)</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip" style="margin-top:1rem;">
+    ✅ <strong>Hot-Reload:</strong> Alle oben genannten Dateien können ohne Serverneustart neu geladen werden. Nutze <code>/hsmp reload all</code> um alles auf einmal zu laden.
+  </div>
+  <div class="warn">
+    ⚠ <strong>database.yml</strong> erfordert einen Neustart wenn die DB-Verbindungsdetails geändert werden (Connection-Pool muss neu initialisiert werden).
+  </div>
+</section>
+
+<!-- API -->
+<section id="api">
+  <div class="section-header">
+    <span class="section-icon">🧩</span>
+    <div>
+      <div class="section-title">Öffentliche API & Erweiterungen</div>
+      <div class="section-desc">ResinSMPAPI + ExtensionManager</div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📡</span><div><div class="card-title">ResinSMPAPI</div></div></div>
+      <p>Zugriff: <code>ResinSMPAPI.get()</code></p>
+      <ul>
+        <li>Economy: getBalance, addBalance, removeBalance, setBalance</li>
+        <li>Combat: isInCombat, tagPlayer, clearCombatTag</li>
+        <li>Staff: isVanished, isFrozen</li>
+        <li>Events: isEventRunning</li>
+        <li>Zugriff auf alle Manager (readonly)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔌</span><div><div class="card-title">Erweiterungen schreiben</div></div></div>
+      <ul>
+        <li>Interface <code>ResinSMPExtension</code> implementieren</li>
+        <li>Methoden: <code>onEnable</code>, <code>onDisable</code>, <code>onReload</code></li>
+        <li>Registrierung: <code>ResinSMPAPI.get().getExtensionManager().register(plugin, ext)</code></li>
+        <li>Isoliertes Fehlerhandling: Fehler in einer Extension stürzen nicht das Hauptplugin ab</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📊</span><div><div class="card-title">ProtocolLib-Hooks</div></div></div>
+      <ul>
+        <li>TRANSACTION → Timer/Tick-Manipulation</li>
+        <li>BLOCK_DIG → Nuker/Mining-Speed</li>
+        <li>USE_ENTITY → Reach/KillAura</li>
+        <li>FLYING/POSITION → Fly/Speed</li>
+        <li>UPDATE_SIGN → Sign-Exploit-Prävention</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  ResinSMP v2.0.0 · Folia 1.21+ · Java 21 · 50 Java-Dateien · 14 YAML-Configs<br>
+  Generiert automatisch · Alle Werte sind über YAML konfigurierbar und hot-reloadbar
+</footer>
+
+</body>
+</html>
